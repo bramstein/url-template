@@ -400,18 +400,18 @@ describe('uri-template', () => {
     });
 
     test('does not expand with incorrect operators', () => {
-      assert('{@foo}', ''); // TODO: This will try to match a variable called `@foo` which will fail because it is not in our context. We could catch this by ignoring reserved operators?
-      assert('{$foo}', ''); // TODO: Same story, but $ is not a reserved operator.
-      assert('{++foo}', '');
+      assert('{@foo}', '{@foo}');
+      assert('{$foo}', '{$foo}');
+      assert('{++foo}', '{++foo}');
     });
 
     test('ignores incorrect prefixes', () => {
-      assert('{foo:test}', 'test'); // TODO: Invalid prefixes are ignored. We could throw an error.
-      assert('{foo:2test}', 'te'); // TODO: Best effort is OK?
+      assert('{foo:test}', '{foo:test}');
+      assert('{foo:2test}', '{foo:2test}');
     });
 
     test('prefix applied to the wrong context', () => {
-      assert('{keys:1}', 'foo,bar');
+      assert('{keys:1}', '{keys:1}');
     });
   });
 

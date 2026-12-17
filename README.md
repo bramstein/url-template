@@ -30,7 +30,7 @@ console.log(emailUrl);
 
 ## A note on error handling and reporting
 
-The RFC states that errors in the templates could optionally be handled and reported to the user. This implementation takes a slightly different approach in that it tries to do a best effort template expansion and leaves erroneous expressions in the returned URI instead of throwing errors. So for example, the incorrect expression `{unclosed` will return `{unclosed` as output. The leaves incorrect URLs to be handled by your URL library of choice.
+The RFC states that errors in the templates could optionally be handled and reported to the user. This implementation takes a slightly different approach in that it tries to do a best effort template expansion and leaves erroneous expressions in the returned URI instead of throwing errors. So for example, the incorrect expression `{unclosed` will return `{unclosed` as output. The same goes for expressions that do not match the RFC grammar, such as an unknown operator (`{!var}`), an invalid variable name (`{x, y}`), a prefix outside 1 to 9999 (`{var:0}`), or a prefix on a list or associative array (`{list:1}`): they are copied to the output unexpanded. This leaves incorrect URLs to be handled by your URL library of choice.
 
 ## Expanding untrusted values
 
