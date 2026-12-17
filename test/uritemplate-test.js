@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { parseTemplate } from 'url-template';
-import examples from '../uritemplate-test/spec-examples-by-section.json' assert { type: 'json' };
+import examples from '../uritemplate-test/spec-examples-by-section.json' with { type: 'json' };
 
 function createTestContext(context) {
   return (template, result) => {

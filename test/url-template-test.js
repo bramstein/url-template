@@ -276,6 +276,40 @@ describe('uri-template', () => {
     test('encodes associative arrays correctly', () => {
       assert('{chars*}', '%C3%BC=%C3%BC');
     });
+
+    test('empty items of a named explode use ifemp, and names keep their pct-encoded triplets', () => {
+      const assert = createTestContext({
+        'list': ['', 'a', ''],
+        'keys': { 'x': '', 'y': 'b' },
+        '%41b': ['c', 'd'],
+        '%41c': 'e',
+      });
+
+      assert('{;list*}', ';list;list=a;list');
+      assert('{?list*}', '?list=&list=a&list=');
+      assert('{;keys*}', ';x;y=b');
+      assert('{?keys*}', '?x=&y=b');
+      assert('{;%41b*}', ';%41b=c;%41b=d');
+      assert('{?%41b}', '?%41b=c,d');
+      assert('{;%41c}', ';%41c=e');
+      assert('{&%41c}', '&%41c=e');
+    });
+
+    test('a "%" that does not start a pct-encoded triplet is encoded in reserved expansion', () => {
+      const assert = createTestContext({ 'x': '%2 <"', 'y': '%a\r\n', 'z': '%2F%2 ' });
+
+      assert('{+x}', '%252%20%3C%22');
+      assert('{#y}', '#%25a%0D%0A');
+      assert('{+z}', '%2F%252%20');
+    });
+
+    test('names of associative array members keep reserved characters in reserved expansion', () => {
+      const assert = createTestContext({ 'keys': { 'a;b': 'c;d', 'e/f': 'g' } });
+
+      assert('{+keys}', 'a;b,c;d,e/f,g');
+      assert('{#keys}', '#a;b,c;d,e/f,g');
+      assert('{keys}', 'a%3Bb,c%3Bd,e%2Ff,g');
+    });
   });
 
   describe('Encoding', () => {
@@ -292,7 +326,9 @@ describe('uri-template', () => {
       },
       mapWidthUmlautName: {
         'ümlaut': ''
-      }
+      },
+      emptyItems: ['', 'a'],
+      emptyMember: { a: '', b: 'c' }
     });
 
     test('passes through percent encoded values', () => {
@@ -309,6 +345,37 @@ describe('uri-template', () => {
       assert('{.restricted}', '.%3A%2F%3F%23%5B%5D%40%21%24%26%28%29%2A%2B%2C%3B%3D%27');
       assert('{?restricted}', '?restricted=%3A%2F%3F%23%5B%5D%40%21%24%26%28%29%2A%2B%2C%3B%3D%27');
       assert('{&restricted}', '&restricted=%3A%2F%3F%23%5B%5D%40%21%24%26%28%29%2A%2B%2C%3B%3D%27');
+    });
+
+    test('copies only complete pct-encoded triplets under reserved expansion', () => {
+      const assertX = (template, x, result) => createTestContext({ x })(template, result);
+
+      assertX('{+x}', '%2 <', '%252%20%3C');
+      assertX('{+x}', '%2\r\nX: y', '%252%0D%0AX:%20y');
+      assertX('{#x}', '%a"><script>', '#%25a%22%3E%3Cscript%3E');
+      assertX('{+x}', '%', '%25');
+      assertX('{+x}', '%%41', '%25%41');
+      assertX('{+x}', '%41%2', '%41%252');
+      assertX('{+x}', 'a%20b%zz', 'a%20b%25zz');
+    });
+
+    test('does not encode pct-encoded triplets in variable names again', () => {
+      assert('{?pctencoded%20name}', '?pctencoded%20name=');
+      assert('{;pctencoded%20name}', ';pctencoded%20name');
+    });
+
+    test('encodes member names with the operator\'s allowed characters', () => {
+      assert('{mapWithRestrictedName*}', 'restricted%3Dname=');
+      assert('{+mapWithRestrictedName*}', 'restricted=name=');
+      assert('{#mapWithRestrictedName}', '#restricted=name,');
+      assert('{+mapWithEncodedName*}', 'encoded%20name=');
+      assert('{?mapWidthUmlautName*}', '?%C3%BCmlaut=');
+    });
+
+    test('gives only the name for an empty exploded item under ";"', () => {
+      assert('{;emptyItems*}', ';emptyItems;emptyItems=a');
+      assert('{?emptyItems*}', '?emptyItems=&emptyItems=a');
+      assert('{;emptyMember*}', ';a;b=c');
     });
   });
 
