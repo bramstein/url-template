@@ -434,4 +434,38 @@ describe('uri-template', () => {
       assert('{?undef,var,emptystring}', '?var=value&emptystring=');
     });
   });
+
+  describe('Untrusted values that used to throw', () => {
+    const assert = createTestContext({
+      loneHigh: 'a\uD800b',
+      loneLow: '\uDC00',
+      emoji: '\uD83D\uDE00b',
+      noToString: [JSON.parse('{"toString":1}')],
+      noToStringMember: { a: JSON.parse('{"toString":1}') },
+      nullPrototype: [Object.create(null)],
+      plainObject: [{ a: 1 }]
+    });
+
+    test('replaces lone surrogates with U+FFFD', () => {
+      assert('{loneHigh}', 'a%EF%BF%BDb');
+      assert('{+loneHigh}', 'a%EF%BF%BDb');
+      assert('{#loneLow}', '#%EF%BF%BD');
+      assert('{?loneLow}', '?loneLow=%EF%BF%BD');
+      assert('x\uD800{loneLow}', 'x%EF%BF%BD%EF%BF%BD');
+    });
+
+    test('counts prefix lengths in characters, not UTF-16 code units', () => {
+      assert('{emoji:1}', '%F0%9F%98%80');
+      assert('{emoji:2}', '%F0%9F%98%80b');
+      assert('{+emoji:1}', '%F0%9F%98%80');
+    });
+
+    test('expands values that cannot be converted to a string like other objects', () => {
+      assert('{plainObject}', '%5Bobject%20Object%5D');
+      assert('{noToString}', '%5Bobject%20Object%5D');
+      assert('{nullPrototype*}', '%5Bobject%20Object%5D');
+      assert('{noToStringMember*}', 'a=%5Bobject%20Object%5D');
+      assert('{noToStringMember}', 'a,%5Bobject%20Object%5D');
+    });
+  });
 });
