@@ -13,7 +13,7 @@ template.expand({ value: ['one', undefined, 'two'] });
 template.expand({ value: { first: 'A', omitted: undefined, last: 'B' } });
 template.expand({ value: { list: ['A', undefined, 'B'] } });
 
-template.expand({ text: 'text', count: 0, flag: false, nullable: null, empty: '' });
+template.expand({ text: 'text', count: 0, id: BigInt(1), flag: false, nullable: null, empty: '' });
 template.expand({ value: ['one', null, 'two'] });
 template.expand({ value: { first: 'A', omitted: null, last: 'B' } });
 template.expand({ value: { list: ['A', null, 'B'] } });
