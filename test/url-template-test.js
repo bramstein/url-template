@@ -270,6 +270,14 @@ describe('uri-template', () => {
       assert('{/list*,path:4}', '/red/green/blue/%2Ffoo');
     });
 
+    test('explodes lists and associative arrays with many members', () => {
+      const items = Array.from({ length: 200000 }, (_, i) => String(i));
+      const assert = createTestContext({ items, members: Object.fromEntries(items.map((item) => [`k${item}`, item])) });
+
+      assert('{?items*}', '?' + items.map((item) => `items=${item}`).join('&'));
+      assert('{?members*}', '?' + items.map((item) => `k${item}=${item}`).join('&'));
+    });
+
     test('variable associative array explode', () => {
       assert('{+keys*}', 'semi=;,dot=.,comma=,');
       assert('{#keys*}', '#semi=;,dot=.,comma=,');
