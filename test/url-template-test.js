@@ -365,6 +365,31 @@ describe('uri-template', () => {
       assertX('{+x}', 'a%20b%zz', 'a%20b%25zz');
     });
 
+    test('does not split pct-encoded characters with a prefix under reserved expansion', () => {
+      const assert = createTestContext({
+        'x': 'a%20bc',
+        'utf8': '%C3%BC%E2%82%AC%f0%9f%98%80b',
+        'truncated': '%C3b%2',
+        'emoji': '\uD83D\uDE00%20b'
+      });
+
+      assert('{+x:1}', 'a');
+      assert('{+x:2}', 'a%20');
+      assert('{+x:3}', 'a%20b');
+      assert('{#x:2}', '#a%20');
+      assert('{+utf8:1}', '%C3%BC');
+      assert('{+utf8:2}', '%C3%BC%E2%82%AC');
+      assert('{+utf8:3}', '%C3%BC%E2%82%AC%f0%9f%98%80');
+      assert('{+utf8:4}', '%C3%BC%E2%82%AC%f0%9f%98%80b');
+      assert('{+truncated:1}', '%C3');
+      assert('{+truncated:3}', '%C3b%25');
+      assert('{+emoji:2}', '%F0%9F%98%80%20');
+
+      // Other operators encode "%" itself, so it stays a character of its own.
+      assert('{x:2}', 'a%25');
+      assert('{?x:4}', '?x=a%2520');
+    });
+
     test('does not encode pct-encoded triplets in variable names again', () => {
       assert('{?pctencoded%20name}', '?pctencoded%20name=');
       assert('{;pctencoded%20name}', ';pctencoded%20name');
