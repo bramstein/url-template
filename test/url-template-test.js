@@ -21,6 +21,7 @@ describe('uri-template', () => {
       'toString': 'string',
       'number': 42,
       'float': 3.14,
+      'bigint': 9007199254740993n,
       'undef': undefined,
       'null': null,
       'chars': 'šöäŸœñê€£¥‡ÑÒÓÔÕÖ×ØÙÚàáâãäåæçÿü',
@@ -68,6 +69,10 @@ describe('uri-template', () => {
     test('expand variables that are not strings', () => {
       assert('{number}', '42');
       assert('{float}', '3.14');
+      assert('{bigint}', '9007199254740993');
+      assert('{bigint:3}', '900');
+      assert('{/bigint}', '/9007199254740993');
+      assert('{?bigint*}', '?bigint=9007199254740993');
       assert('{bool}', 'false');
     });
 
